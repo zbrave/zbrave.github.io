@@ -43,15 +43,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 browser: this.getBrowserInfo()
             };
 
-            // IP ve konum bilgisini asenkron olarak al
-            this.getLocationData().then(locationData => {
-                visitData.ip = locationData.ip || 'unknown';
-                visitData.country = locationData.country_name || 'unknown';
-                visitData.city = locationData.city || 'unknown';
-                
-                // Ziyaret verilerini kaydet
-                this.storeVisitData(visitData);
-            });
+            // Ziyaret verilerini kaydet
+            this.storeVisitData(visitData);
 
             // Sayfa ziyaret sayısını artır
             this.incrementPageVisit(visitData.page);
@@ -59,17 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
             // Referrer kaydını tut
             if (visitData.referrer && visitData.referrer !== 'direct') {
                 this.recordReferrer(visitData.referrer);
-            }
-        },
-
-        // Konum bilgisini API üzerinden al
-        getLocationData: async function() {
-            try {
-                const response = await fetch('https://ipapi.co/json/');
-                return await response.json();
-            } catch (error) {
-                console.error('Konum bilgisi alınamadı:', error);
-                return { ip: 'unknown', country_name: 'unknown', city: 'unknown' };
             }
         },
 
@@ -117,9 +99,6 @@ document.addEventListener('DOMContentLoaded', () => {
             
             localStorage.setItem(this.KEYS.VISITS, JSON.stringify(visits));
             
-            // Ülke istatistiklerini güncelle
-            this.incrementCountryVisit(visitData.country);
-            
             // Tarayıcı istatistiklerini güncelle
             this.incrementBrowserVisit(visitData.browser);
             
@@ -147,13 +126,6 @@ document.addEventListener('DOMContentLoaded', () => {
             
             referrers[domain] = (referrers[domain] || 0) + 1;
             localStorage.setItem(this.KEYS.REFERRERS, JSON.stringify(referrers));
-        },
-
-        // Ülke ziyaret sayısını artır
-        incrementCountryVisit: function(country) {
-            const countries = JSON.parse(localStorage.getItem(this.KEYS.COUNTRIES) || '{}');
-            countries[country] = (countries[country] || 0) + 1;
-            localStorage.setItem(this.KEYS.COUNTRIES, JSON.stringify(countries));
         },
 
         // Tarayıcı ziyaret sayısını artır
