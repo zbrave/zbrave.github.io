@@ -31,23 +31,16 @@ const Analytics = {
         
         // Sadece sayfa yenileme değilse ziyaret sayısını artır
         if (!isPageRefresh) {
-            // IP ve konum bilgisini asenkron olarak al ve ziyareti kaydet
-            this.getLocationData().then(locationData => {
-                visitData.ip = locationData.ip || 'unknown';
-                visitData.country = locationData.country_name || 'unknown';
-                visitData.city = locationData.city || 'unknown';
-                
-                // Ziyaret verilerini kaydet
-                this.storeVisitData(visitData);
-                
-                // Sayfa ziyaret sayısını artır (konum bilgisi alındıktan sonra)
-                this.incrementPageVisit(visitData.page);
-                
-                // Referrer kaydını tut
-                if (visitData.referrer && visitData.referrer !== 'direct') {
-                    this.recordReferrer(visitData.referrer);
-                }
-            });
+            // Ziyaret verilerini kaydet
+            this.storeVisitData(visitData);
+
+            // Sayfa ziyaret sayısını artır
+            this.incrementPageVisit(visitData.page);
+
+            // Referrer kaydını tut
+            if (visitData.referrer && visitData.referrer !== 'direct') {
+                this.recordReferrer(visitData.referrer);
+            }
         } else {
             console.log("Sayfa yenileme tespit edildi, ziyaret sayısı artırılmadı.");
         }
@@ -70,17 +63,6 @@ const Analytics = {
         }
         
         return false; // Yeni ziyaret
-    },
-
-    // Konum bilgisini API üzerinden al
-    getLocationData: async function() {
-        try {
-            const response = await fetch('https://ipapi.co/json/');
-            return await response.json();
-        } catch (error) {
-            console.error('Konum bilgisi alınamadı:', error);
-            return { ip: 'unknown', country_name: 'unknown', city: 'unknown' };
-        }
     },
 
     // Cihaz tipini belirle
@@ -127,9 +109,6 @@ const Analytics = {
         
         localStorage.setItem(this.KEYS.VISITS, JSON.stringify(visits));
         
-        // Ülke istatistiklerini güncelle
-        this.incrementCountryVisit(visitData.country);
-        
         // Tarayıcı istatistiklerini güncelle
         this.incrementBrowserVisit(visitData.browser);
         
@@ -157,13 +136,6 @@ const Analytics = {
         
         referrers[domain] = (referrers[domain] || 0) + 1;
         localStorage.setItem(this.KEYS.REFERRERS, JSON.stringify(referrers));
-    },
-
-    // Ülke ziyaret sayısını artır
-    incrementCountryVisit: function(country) {
-        const countries = JSON.parse(localStorage.getItem(this.KEYS.COUNTRIES) || '{}');
-        countries[country] = (countries[country] || 0) + 1;
-        localStorage.setItem(this.KEYS.COUNTRIES, JSON.stringify(countries));
     },
 
     // Tarayıcı ziyaret sayısını artır
